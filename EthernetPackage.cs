@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace RTLReplayServer
 {
     public class EthernetPackage
@@ -30,6 +32,13 @@ namespace RTLReplayServer
                 Mac |= ((UInt64)data[5]) << 0*8;
 
                 return new Mac(Mac);
+            }
+            public override bool Equals([NotNullWhen(true)] object? obj)
+            {
+                if(obj is null) return false;
+                var tmp = obj as Mac?;
+                if(!tmp.HasValue) return false;
+                return this.Address == tmp.Value.Address;
             }
 
             public static bool operator ==(Mac a, Mac b) => a.Address == b.Address;

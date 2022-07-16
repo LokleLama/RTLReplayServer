@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace RTLReplayServer
 {
     public class IPv4Package
@@ -34,6 +36,13 @@ namespace RTLReplayServer
                 ip |= UInt32.Parse(element[2]) << 1*8;
                 ip |= UInt32.Parse(element[3]) << 0*8;
                 return new IP(ip);
+            }
+            public override bool Equals([NotNullWhen(true)] object? obj)
+            {
+                if(obj is null) return false;
+                var tmp = obj as IP?;
+                if(!tmp.HasValue) return false;
+                return this.Address == tmp.Value.Address;
             }
 
             public static bool operator ==(IP a, IP b) => a.Address == b.Address;

@@ -29,16 +29,21 @@ namespace RTLReplayServer
                 {
                     var tcpip = new EthernetPackage(packet.Data);
                     var valid = true;
+                    var fromServer = false;
 
                     if(serverIP is not null){
                         if(!(tcpip.IPv4.src == serverIP || tcpip.IPv4.dst == serverIP)){
                             valid = false;
+                        }else if(tcpip.IPv4.src == serverIP){
+                            fromServer = true;
                         }
                     }
 
                     if(clientIP is not null){
                         if(!(tcpip.IPv4.src == clientIP || tcpip.IPv4.dst == clientIP)){
                             valid = false;
+                        }else if(tcpip.IPv4.dst == clientIP){
+                            fromServer = true;
                         }
                     }
 
@@ -52,8 +57,13 @@ namespace RTLReplayServer
                         if(seconds == 0){
                             seconds = packet.Seconds;
                         }
-                        _packages.Add(tcpip);
-                        Console.WriteLine($"{packet.Seconds -seconds}.{packet.Microseconds}: {tcpip.IPv4.TCP.Data.Length}");
+                        if(tcpip.IPv4.TCP.Data.Length > 0){
+                            _packages.Add(tcpip);
+                            if(fromServer)
+                                Console.WriteLine($"{packet.Seconds -seconds}.{packet.Microseconds}: {tcpip.IPv4.TCP.Data.Length} {tcpip.IPv4.src} > {tcpip.IPv4.dst}");
+                            else
+                                Console.WriteLine($"{packet.Seconds -seconds}.{packet.Microseconds}: {tcpip.IPv4.TCP.Data.Length} {tcpip.IPv4.dst} < {tcpip.IPv4.src}");
+                        }
                     }
                 };
                 reader.OnReadPacketEvent += handler;
