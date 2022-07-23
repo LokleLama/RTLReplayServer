@@ -15,6 +15,23 @@ namespace RTLReplayServer // Note: actual namespace depends on the project name.
             var config = configStr.ToPCapFileConfig();
             var packages = new PCapData(config);
 
+            var server = new RTLServer((UInt16)config.RTLServerPort);
+
+            foreach (var pack in packages.Packages)
+            {
+                if(pack.IPv4.TCP.Data.Length > 128){
+                    server.IQPackages.Add(pack.IPv4.TCP.Data);
+                }else if(pack.IPv4.TCP.Data.Length == RTLComm.RTLCommandPackage.Size()){
+                    RTLComm.RTLCommandPackage cmd = pack.IPv4.TCP.Data;
+                    Console.WriteLine($"Data contain command: {cmd}");
+                }else if(pack.IPv4.TCP.Data.Length == RTLComm.RTLDongleInfo.Size()){
+                    RTLComm.RTLDongleInfo info = pack.IPv4.TCP.Data;
+                    Console.WriteLine($"Data contain info: {info}");
+                }
+            }
+
+            server.Start();
+
             Console.WriteLine("done");
         }
     }

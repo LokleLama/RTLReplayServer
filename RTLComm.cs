@@ -15,7 +15,7 @@ namespace RTLReplayServer
             SR0_900 = 900001,
             SR0_250 = 250000
         }
-        public enum RTLCommand : int
+        public enum RTLCommand : byte
         {
             SetFrequency = 0x01,
             SetSampleRate = 0x02,
@@ -55,6 +55,13 @@ namespace RTLReplayServer
 
                 return (SampleRate)Data;
             }
+            public override string ToString()
+            {
+                if(Command == RTLCommand.SetSampleRate){
+                    return $"{Command}: {GetSamplerate()}";
+                }
+                return $"{Command}: {Data}";
+            }
 
             public static implicit operator byte[](RTLCommandPackage pack)
             {
@@ -76,10 +83,10 @@ namespace RTLReplayServer
 
                 var param = 0;
                 
-                param = (((int)data[1]) << 24);
-                param = (((int)data[2]) << 16);
-                param = (((int)data[3]) << 8);
-                param = (((int)data[4]));
+                param |= (((int)data[1]) << 24);
+                param |= (((int)data[2]) << 16);
+                param |= (((int)data[3]) << 8);
+                param |= (((int)data[4]));
 
                 return new RTLCommandPackage((RTLCommand)data[0], param);
             }
@@ -90,10 +97,10 @@ namespace RTLReplayServer
 
                 var param = 0;
                 
-                param = (((int)data[1]) << 24);
-                param = (((int)data[2]) << 16);
-                param = (((int)data[3]) << 8);
-                param = (((int)data[4]));
+                param |= (((int)data[1]) << 24);
+                param |= (((int)data[2]) << 16);
+                param |= (((int)data[3]) << 8);
+                param |= (((int)data[4]));
 
                 return new RTLCommandPackage((RTLCommand)data[0], param);
             }
@@ -107,7 +114,7 @@ namespace RTLReplayServer
             public int Lenght { get{ return Size(); } }
 
             public RTLDongleInfo(UInt32 type) : this(type, 0) {}
-            public RTLDongleInfo(UInt32 type, UInt32 gainCount) : this(0x304C5452, type, gainCount) {}
+            public RTLDongleInfo(UInt32 type, UInt32 gainCount) : this(0x52544C30, type, gainCount) {}
             private RTLDongleInfo(UInt32 magic, UInt32 type, UInt32 gainCount){
                 MagicNumber = magic;
                 TunerType = type;
@@ -143,25 +150,25 @@ namespace RTLReplayServer
                     throw new ArgumentException();
 
                 UInt32 magic = 0;
-                magic = (((UInt32)data[0]) << 24);
-                magic = (((UInt32)data[1]) << 16);
-                magic = (((UInt32)data[2]) << 8);
-                magic = (((UInt32)data[3]));
+                magic |= (((UInt32)data[0]) << 24);
+                magic |= (((UInt32)data[1]) << 16);
+                magic |= (((UInt32)data[2]) << 8);
+                magic |= (((UInt32)data[3]));
 
-                if(magic != 0x304C5452)
+                if(magic != 0x52544C30)
                     throw new ArgumentException();
 
                 UInt32 type = 0;
-                type = (((UInt32)data[4]) << 24);
-                type = (((UInt32)data[5]) << 16);
-                type = (((UInt32)data[6]) << 8);
-                type = (((UInt32)data[7]));
+                type |= (((UInt32)data[4]) << 24);
+                type |= (((UInt32)data[5]) << 16);
+                type |= (((UInt32)data[6]) << 8);
+                type |= (((UInt32)data[7]));
 
                 UInt32 gain = 0;
-                gain = (((UInt32)data[8]) << 24);
-                gain = (((UInt32)data[9]) << 16);
-                gain = (((UInt32)data[10]) << 8);
-                gain = (((UInt32)data[11]));
+                gain |= (((UInt32)data[8]) << 24);
+                gain |= (((UInt32)data[9]) << 16);
+                gain |= (((UInt32)data[10]) << 8);
+                gain |= (((UInt32)data[11]));
 
                 return new RTLDongleInfo(magic, type, gain);
             }
@@ -171,25 +178,25 @@ namespace RTLReplayServer
                     throw new ArgumentException();
 
                 UInt32 magic = 0;
-                magic = (((UInt32)data[0]) << 24);
-                magic = (((UInt32)data[1]) << 16);
-                magic = (((UInt32)data[2]) << 8);
-                magic = (((UInt32)data[3]));
+                magic |= (((UInt32)data[0]) << 24);
+                magic |= (((UInt32)data[1]) << 16);
+                magic |= (((UInt32)data[2]) << 8);
+                magic |= (((UInt32)data[3]));
 
-                if(magic != 0x304C5452)
+                if(magic != 0x52544C30)
                     throw new ArgumentException();
 
                 UInt32 type = 0;
-                type = (((UInt32)data[4]) << 24);
-                type = (((UInt32)data[5]) << 16);
-                type = (((UInt32)data[6]) << 8);
-                type = (((UInt32)data[7]));
+                type |= (((UInt32)data[4]) << 24);
+                type |= (((UInt32)data[5]) << 16);
+                type |= (((UInt32)data[6]) << 8);
+                type |= (((UInt32)data[7]));
 
                 UInt32 gain = 0;
-                gain = (((UInt32)data[8]) << 24);
-                gain = (((UInt32)data[9]) << 16);
-                gain = (((UInt32)data[10]) << 8);
-                gain = (((UInt32)data[11]));
+                gain |= (((UInt32)data[8]) << 24);
+                gain |= (((UInt32)data[9]) << 16);
+                gain |= (((UInt32)data[10]) << 8);
+                gain |= (((UInt32)data[11]));
 
                 return new RTLDongleInfo(magic, type, gain);
             }

@@ -30,6 +30,24 @@ namespace RTLReplayServer
 
                 var stream = client.GetStream();
 
+                var readTask = new Task(() => {
+                    while(true){
+                        var tmp = new byte[RTLComm.RTLCommandPackage.Size()];
+                        if(stream.Read(tmp, 0, tmp.Length) == tmp.Length){
+                            try{
+                                RTLComm.RTLCommandPackage pack = tmp;
+                                Console.WriteLine($"{pack}");
+                            }catch(Exception){
+                                Console.WriteLine("received package without meaning");
+                            }
+                        }else{
+                            Console.WriteLine("received package too small");
+                        }
+                    }
+                });
+
+                readTask.Start();
+
                 stream.Write(_dongleInfo, 0, _dongleInfo.Lenght);
 
                 while(true){
