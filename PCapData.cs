@@ -1,15 +1,15 @@
 using Haukcode.PcapngUtils;
 using Haukcode.PcapngUtils.Common;
-using Haukcode.PcapngUtils.PcapNG;
 
 namespace RTLReplayServer
 {
     public class PCapData
     {
-        private List<EthernetPackage> _packages = new List<EthernetPackage>();
+        public List<EthernetPackage> Packages { get; init; }
 
         public PCapData(PCapFileConfig config)
         {
+            Packages = new List<EthernetPackage>();
             using (var reader = IReaderFactory.GetReader(config.Filename))
             {
                 var token = new CancellationToken();
@@ -58,11 +58,12 @@ namespace RTLReplayServer
                             seconds = packet.Seconds;
                         }
                         if(tcpip.IPv4.TCP.Data.Length > 0){
-                            _packages.Add(tcpip);
-                            if(fromServer)
+                            Packages.Add(tcpip);
+                            /*if(fromServer)
                                 Console.WriteLine($"{packet.Seconds -seconds}.{packet.Microseconds}: {tcpip.IPv4.TCP.Data.Length} {tcpip.IPv4.src} > {tcpip.IPv4.dst}");
                             else
                                 Console.WriteLine($"{packet.Seconds -seconds}.{packet.Microseconds}: {tcpip.IPv4.TCP.Data.Length} {tcpip.IPv4.dst} < {tcpip.IPv4.src}");
+                            */
                         }
                     }
                 };
@@ -70,11 +71,6 @@ namespace RTLReplayServer
                 reader.ReadPackets(token);
                 reader.OnReadPacketEvent -= handler;
             }
-        }
-
-        private bool FilterPackage(PCapFileConfig config, EthernetPackage package)
-        {
-            return false;
         }
     }
 }

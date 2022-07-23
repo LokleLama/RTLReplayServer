@@ -15,5 +15,10 @@ namespace RTLReplayServer
 
             Data = data.Slice(headSize).ToArray();
         }
+
+        public override string ToString()
+        {
+            return $"{src} > {dst} ({Data.Length})";
+        }
     }
 }

@@ -70,5 +70,13 @@ namespace RTLReplayServer
             dst = data.Slice(16, 4);
             TCP = new TCPPackage(data.Slice(20, data.Length -20));
         }
+
+        public override string ToString()
+        {
+            if(TCP is not null){
+                return $"{src} > {dst} ({TCP})";
+            }
+            return $"{src} > {dst}";
+        }
     }
 }

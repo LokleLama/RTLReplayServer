@@ -47,16 +47,25 @@ namespace RTLReplayServer
 
         public Mac src {get; init;}
         public Mac dst {get; init;}
+        public UInt16 type {get; init;}
 
         public IPv4Package IPv4{get; init;}
         public EthernetPackage(ReadOnlySpan<byte> data){
             dst = data.Slice(0, 6);
             src = data.Slice(6, 6);
 
-            var type = ((int)data[12]) << 8 | ((int)data[13]);
+            type = (UInt16)(((UInt16)data[12]) << 8 | ((UInt16)data[13]));
             if(type == 0x0800){
                 IPv4 = new IPv4Package(data.Slice(14, data.Length -14));
             }
+        }
+
+        public override string ToString()
+        {
+            if(IPv4 is not null){
+                return IPv4.ToString();
+            }
+            return $"{src} > {dst} (type: 0x{type:X4})";
         }
     }
 }

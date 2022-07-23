@@ -12,12 +12,10 @@ namespace RTLReplayServer // Note: actual namespace depends on the project name.
 
             var configStr = @"{ ""Filename"": ""FeuerwehrKanal456.pcapng"", ""RTLServerIP"": ""10.1.1.40"", ""RTLServerPort"": 1234 }";
 
-            var config = new PCapData(configStr.ToPCapFileConfig());
-        }
+            var config = configStr.ToPCapFileConfig();
+            var packages = new PCapData(config);
 
-        static void reader_OnReadPacketEvent(object context, IPacket packet)
-        {
-            Console.WriteLine(string.Format($"Packet received {packet.Seconds}.{packet.Microseconds}"));
+            Console.WriteLine("done");
         }
     }
 }
