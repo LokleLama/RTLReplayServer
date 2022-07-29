@@ -1,6 +1,7 @@
 ﻿using System;
 using Haukcode.PcapngUtils.Common;
 using Haukcode.PcapngUtils.PcapNG;
+using RTLSDR;
 
 namespace RTLReplayServer // Note: actual namespace depends on the project name.
 {
@@ -8,8 +9,6 @@ namespace RTLReplayServer // Note: actual namespace depends on the project name.
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("Hello World!");
-
             var configStr = @"{ ""Filename"": ""FeuerwehrKanal456.pcapng"", ""RTLServerIP"": ""10.1.1.40"", ""RTLServerPort"": 1234 }";
 
             var config = configStr.ToPCapFileConfig();
@@ -21,11 +20,11 @@ namespace RTLReplayServer // Note: actual namespace depends on the project name.
             {
                 if(pack.IPv4.TCP.Data.Length > 128){
                     server.IQPackages.Add(pack.IPv4.TCP.Data);
-                }else if(pack.IPv4.TCP.Data.Length == RTLComm.RTLCommandPackage.Size()){
-                    RTLComm.RTLCommandPackage cmd = pack.IPv4.TCP.Data;
+                }else if(pack.IPv4.TCP.Data.Length == RTL.RTLCommandPackage.Size()){
+                    RTL.RTLCommandPackage cmd = pack.IPv4.TCP.Data;
                     Console.WriteLine($"Data contain command: {cmd}");
-                }else if(pack.IPv4.TCP.Data.Length == RTLComm.RTLDongleInfo.Size()){
-                    RTLComm.RTLDongleInfo info = pack.IPv4.TCP.Data;
+                }else if(pack.IPv4.TCP.Data.Length == RTL.RTLDongleInfo.Size()){
+                    RTL.RTLDongleInfo info = pack.IPv4.TCP.Data;
                     Console.WriteLine($"Data contain info: {info}");
                 }
             }

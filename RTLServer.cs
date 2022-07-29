@@ -1,20 +1,21 @@
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
+using RTLSDR;
 
 namespace RTLReplayServer
 {
     public class RTLServer
     {
-        private RTLComm.RTLDongleInfo _dongleInfo;
+        private RTL.RTLDongleInfo _dongleInfo;
         private TcpListener _listener;
         public List<byte[]> IQPackages { get; init; }
 
-        public RTLServer() : this(new RTLComm.RTLDongleInfo(0x05, 0x1D)) { }
-        public RTLServer(int port) : this(new RTLComm.RTLDongleInfo(0x05, 0x1D), port) { }
-        public RTLServer(RTLComm.RTLDongleInfo typeInfo) : this(typeInfo, 1234) { }
-        public RTLServer(RTLComm.RTLDongleInfo typeInfo, int port) : this(typeInfo, 1234, IPAddress.Any) { }
-        public RTLServer(RTLComm.RTLDongleInfo typeInfo, int port, IPAddress addr)
+        public RTLServer() : this(new RTL.RTLDongleInfo(0x05, 0x1D)) { }
+        public RTLServer(int port) : this(new RTL.RTLDongleInfo(0x05, 0x1D), port) { }
+        public RTLServer(RTL.RTLDongleInfo typeInfo) : this(typeInfo, 1234) { }
+        public RTLServer(RTL.RTLDongleInfo typeInfo, int port) : this(typeInfo, 1234, IPAddress.Any) { }
+        public RTLServer(RTL.RTLDongleInfo typeInfo, int port, IPAddress addr)
         {
             _dongleInfo = typeInfo;
             _listener = new TcpListener(addr, port);
@@ -32,10 +33,10 @@ namespace RTLReplayServer
 
                 var readTask = new Task(() => {
                     while(true){
-                        var tmp = new byte[RTLComm.RTLCommandPackage.Size()];
+                        var tmp = new byte[RTL.RTLCommandPackage.Size()];
                         if(stream.Read(tmp, 0, tmp.Length) == tmp.Length){
                             try{
-                                RTLComm.RTLCommandPackage pack = tmp;
+                                RTL.RTLCommandPackage pack = tmp;
                                 Console.WriteLine($"{pack}");
                             }catch(Exception){
                                 Console.WriteLine("received package without meaning");
@@ -48,7 +49,7 @@ namespace RTLReplayServer
 
                 readTask.Start();
 
-                stream.Write(_dongleInfo, 0, _dongleInfo.Lenght);
+                stream.Write(_dongleInfo, 0, _dongleInfo.Length);
 
                 while(true){
                     var stopwatch = new Stopwatch();
@@ -62,7 +63,7 @@ namespace RTLReplayServer
                     stopwatch.Stop();
                     
                     var samplerate = ((float)(bytecount /2)) /stopwatch.Elapsed.TotalSeconds;
-                    Console.WriteLine($"Sent {bytecount}bytes in {stopwatch.Elapsed}s this equals to {samplerate}");
+                    Console.WriteLine($"Sent {bytecount}bytes ({bytecount /IQPackages.Count}bytes per package) in {stopwatch.Elapsed}s this equals to {samplerate}");
                 }
             }
 

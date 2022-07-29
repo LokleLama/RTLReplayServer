@@ -1,6 +1,8 @@
-namespace RTLReplayServer
+using System.Net.Sockets;
+
+namespace RTLSDR
 {
-    public class RTLComm
+    public class RTL
     {
         public enum SampleRate : int
         {
@@ -37,7 +39,7 @@ namespace RTLReplayServer
         {
             public RTLCommand Command { get; init; }
             public int Data { get; set; }
-            public int Lenght { get{ return Size(); } }
+            public int Length { get{ return Size(); } }
 
             public RTLCommandPackage(RTLCommand cmd) : this(cmd, 0) { }
             public RTLCommandPackage(SampleRate rate) : this(RTLCommand.SetSampleRate, (int)rate) { }
@@ -111,7 +113,7 @@ namespace RTLReplayServer
             public UInt32 MagicNumber { get; init; }
             public UInt32 TunerType { get; init; }
             public UInt32 TunerGainCount { get; init; }
-            public int Lenght { get{ return Size(); } }
+            public int Length { get{ return Size(); } }
 
             public RTLDongleInfo(UInt32 type) : this(type, 0) {}
             public RTLDongleInfo(UInt32 type, UInt32 gainCount) : this(0x52544C30, type, gainCount) {}
@@ -199,6 +201,52 @@ namespace RTLReplayServer
                 gain |= (((UInt32)data[11]));
 
                 return new RTLDongleInfo(magic, type, gain);
+            }
+        }
+
+        public class RTLComm
+        {
+            private TcpClient _connection;
+            private NetworkStream _stream;
+            private Action<byte[], int> _receiveAction;
+            private Task _receiverTask;
+            private bool _receiverRunning;
+
+            public RTLDongleInfo DongleInfo { get; init; }
+
+            public RTLComm(Action<byte[], int> receiveAction, string hostname, UInt16 port = 1234){
+                _connection = new TcpClient(hostname, port);
+
+                _stream = _connection.GetStream();
+
+                var tmp = new byte[RTLDongleInfo.Size()];
+                if(_stream.Read(tmp, 0, tmp.Length) != tmp.Length){
+                    throw new Exception("unable to read dongle information");
+                }
+                _receiveAction = receiveAction;
+            }
+
+            public void SendCommand(RTLCommandPackage cmd){
+                _stream.Write(cmd, 0, cmd.Length);
+            }
+            public void SendCommand(RTLCommand cmd, int data){
+                SendCommand(new RTLCommandPackage(cmd, data));
+            }
+
+            public void StartReceiver(){
+                _receiverTask = new Task(() => {
+                    var buffer = new byte[2048];
+                    while(_receiverRunning){
+                        var read = _stream.Read(buffer, 0, buffer.Length);
+                        _receiveAction(buffer, read);
+                    }
+                });
+                _receiverRunning = true;
+                _receiverTask.Start();
+            }
+
+            public void StopReceiver(){
+                _receiverRunning = false;
             }
         }
     }
