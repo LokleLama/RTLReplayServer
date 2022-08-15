@@ -232,6 +232,9 @@ namespace RTLSDR
             public void SendCommand(RTLCommand cmd, int data){
                 SendCommand(new RTLCommandPackage(cmd, data));
             }
+            public void SendCommand(SampleRate samplerate){
+                SendCommand(new RTLCommandPackage(samplerate));
+            }
 
             public void StartReceiver(){
                 _receiverTask = new Task(() => {
