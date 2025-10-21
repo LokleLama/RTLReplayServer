@@ -20,7 +20,7 @@ namespace RTLReplayServer // Note: actual namespace depends on the project name.
                 Invalid,
                 PCap,
                 BaseBandData
-            }
+            };
             private Filetype _filetype;
 
             public Mode mode;
@@ -60,6 +60,8 @@ namespace RTLReplayServer // Note: actual namespace depends on the project name.
 
             arguments.Add(new argParameter<string>("output", 'o', "Specifies the output file in client or relais mode", x => config.filename = x));
             arguments.Add(new argParameter<string>("input", 'i', "Specifies the input file name in server mode", x => config.filename = x));
+
+            arguments.Evaluate(args);
 
             switch(config.mode){
                 case Config.Mode.Server: ServerMode(config); break;
@@ -125,6 +127,20 @@ namespace RTLReplayServer // Note: actual namespace depends on the project name.
         static void RelayMode(Config config)
         {
             Console.WriteLine("Not yet implemented");
+
+            try{
+                var input = new BBFileReader(config.filename);
+                while(true){
+                    var tmp = input.ReadPackage();
+                    if(tmp[0] == 'R' && tmp[1] == 'T' && tmp[2] == 'L'){
+                        Console.WriteLine("Found Welcome Message");
+                    }else{
+                        Console.WriteLine($"read package with size {tmp.Length}");
+                    }
+                }
+            }catch(Exception){
+                Console.WriteLine("File Done");
+            }
         }
 
         static void ServerMode(Config config)
